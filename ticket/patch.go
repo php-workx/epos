@@ -35,17 +35,18 @@ func (p *TicketPatch) Has(field string) bool {
 	return p.present != nil && p.present[field]
 }
 
-func (p *TicketPatch) SetPriority(v int)       { p.priority = v; p.mark("priority") }
+func (p *TicketPatch) SetPriority(v int)       { p.priority = v; p.mark(priorityField) }
 func (p *TicketPatch) SetParent(v string)      { p.parent = v; p.mark("parent") }
-func (p *TicketPatch) SetDeps(v []string)      { p.deps = append([]string(nil), v...); p.mark("deps") }
+func (p *TicketPatch) SetDeps(v []string)      { p.deps = append([]string(nil), v...); p.mark(depsField) }
 func (p *TicketPatch) SetDescription(v string) { p.description = v; p.mark("description") }
 func (p *TicketPatch) SetAcceptanceCriteria(v []string) {
 	p.acceptanceCriteria = append([]string(nil), v...)
-	p.mark("acceptance_criteria")
+	p.mark(acceptanceCriteriaField)
 }
+
 func (p *TicketPatch) SetNotes(v []string)  { p.notes = append([]string(nil), v...); p.mark("notes") }
 func (p *TicketPatch) SetAssignee(v string) { p.assignee = v; p.mark("assignee") }
-func (p *TicketPatch) SetTags(v []string)   { p.tags = append([]string(nil), v...); p.mark("tags") }
+func (p *TicketPatch) SetTags(v []string)   { p.tags = append([]string(nil), v...); p.mark(tagsField) }
 func (p *TicketPatch) SetIntent(v string)   { p.intent = v; p.mark("intent") }
 
 // Validate checks that all set fields contain valid values. Returns
@@ -53,26 +54,26 @@ func (p *TicketPatch) SetIntent(v string)   { p.intent = v; p.mark("intent") }
 // originates from a single user command where reporting the first problem is
 // sufficient.
 func (p *TicketPatch) Validate() error {
-	if p.Has("priority") && p.priority < 0 {
-		return &ValidationError{Field: "priority", Message: "must be >= 0"}
+	if p.Has(priorityField) && p.priority < 0 {
+		return &ValidationError{Field: priorityField, Message: "must be >= 0"}
 	}
-	if p.Has("tags") {
+	if p.Has(tagsField) {
 		seen := make(map[string]bool, len(p.tags))
 		for i, tag := range p.tags {
 			normalized := strings.TrimSpace(tag)
 			if normalized == "" {
-				return &ValidationError{Field: "tags", Message: fmt.Sprintf("item %d is empty", i)}
+				return &ValidationError{Field: tagsField, Message: fmt.Sprintf("item %d is empty", i)}
 			}
 			if seen[normalized] {
-				return &ValidationError{Field: "tags", Message: fmt.Sprintf("duplicate tag %q", normalized)}
+				return &ValidationError{Field: tagsField, Message: fmt.Sprintf("duplicate tag %q", normalized)}
 			}
 			seen[normalized] = true
 		}
 	}
-	if p.Has("acceptance_criteria") {
+	if p.Has(acceptanceCriteriaField) {
 		for i, ac := range p.acceptanceCriteria {
 			if strings.TrimSpace(ac) == "" {
-				return &ValidationError{Field: "acceptance_criteria", Message: fmt.Sprintf("item %d is empty", i)}
+				return &ValidationError{Field: acceptanceCriteriaField, Message: fmt.Sprintf("item %d is empty", i)}
 			}
 		}
 	}
@@ -114,23 +115,23 @@ func (p *TicketPatch) UnmarshalJSON(data []byte) error {
 	}
 	for key := range raw {
 		switch key {
-		case "priority":
+		case priorityField:
 			if s.Priority != nil {
 				p.SetPriority(*s.Priority)
 			}
 		case "parent":
 			p.SetParent(s.Parent)
-		case "deps":
+		case depsField:
 			p.SetDeps(s.Deps)
 		case "description":
 			p.SetDescription(s.Description)
-		case "acceptance_criteria":
+		case acceptanceCriteriaField:
 			p.SetAcceptanceCriteria(s.AcceptanceCriteria)
 		case "notes":
 			p.SetNotes(s.Notes)
 		case "assignee":
 			p.SetAssignee(s.Assignee)
-		case "tags":
+		case tagsField:
 			p.SetTags(s.Tags)
 		case "intent":
 			p.SetIntent(s.Intent)
@@ -145,25 +146,25 @@ func (p *TicketPatch) Apply(t *Ticket) {
 	if t.Present == nil {
 		t.Present = make(map[string]bool)
 	}
-	if p.Has("priority") {
+	if p.Has(priorityField) {
 		t.Priority = p.priority
-		t.Present["priority"] = true
+		t.Present[priorityField] = true
 	}
 	if p.Has("parent") {
 		t.Parent = p.parent
 		t.Present["parent"] = true
 	}
-	if p.Has("deps") {
+	if p.Has(depsField) {
 		t.Deps = append([]string(nil), p.deps...)
-		t.Present["deps"] = true
+		t.Present[depsField] = true
 	}
 	if p.Has("description") {
 		t.Description = p.description
 		t.Present["description"] = true
 	}
-	if p.Has("acceptance_criteria") {
+	if p.Has(acceptanceCriteriaField) {
 		t.AcceptanceCriteria = append([]string(nil), p.acceptanceCriteria...)
-		t.Present["acceptance_criteria"] = true
+		t.Present[acceptanceCriteriaField] = true
 	}
 	if p.Has("notes") {
 		t.Notes = append([]string(nil), p.notes...)
@@ -173,9 +174,9 @@ func (p *TicketPatch) Apply(t *Ticket) {
 		t.Assignee = p.assignee
 		t.Present["assignee"] = true
 	}
-	if p.Has("tags") {
+	if p.Has(tagsField) {
 		t.Tags = append([]string(nil), p.tags...)
-		t.Present["tags"] = true
+		t.Present[tagsField] = true
 	}
 	if p.Has("intent") {
 		t.Intent = p.intent

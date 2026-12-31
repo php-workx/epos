@@ -7,6 +7,8 @@ import (
 	"github.com/spf13/cobra"
 )
 
+const statusField = "status"
+
 var (
 	closeReason  string
 	reopenReason string
@@ -29,7 +31,7 @@ var closeCmd = &cobra.Command{
 		}
 
 		tk.Status = ticket.StatusClosed
-		tk.Present["status"] = true
+		tk.Present[statusField] = true
 		if closeReason != "" {
 			tk.StatusReason = closeReason
 			tk.Present["status_reason"] = true
@@ -40,7 +42,7 @@ var closeCmd = &cobra.Command{
 		}
 
 		if jsonFlag {
-			return outputJSON(cmd, map[string]string{"id": fullID, "status": string(ticket.StatusClosed)})
+			return outputJSON(cmd, map[string]string{"id": fullID, statusField: string(ticket.StatusClosed)})
 		}
 
 		fmt.Fprintf(cmd.OutOrStdout(), "closed %s\n", fullID)
@@ -65,7 +67,7 @@ var reopenCmd = &cobra.Command{
 		}
 
 		tk.Status = ticket.StatusOpen
-		tk.Present["status"] = true
+		tk.Present[statusField] = true
 		if reopenReason != "" {
 			tk.StatusReason = reopenReason
 			tk.Present["status_reason"] = true
@@ -76,7 +78,7 @@ var reopenCmd = &cobra.Command{
 		}
 
 		if jsonFlag {
-			return outputJSON(cmd, map[string]string{"id": fullID, "status": string(ticket.StatusOpen)})
+			return outputJSON(cmd, map[string]string{"id": fullID, statusField: string(ticket.StatusOpen)})
 		}
 
 		fmt.Fprintf(cmd.OutOrStdout(), "reopened %s\n", fullID)

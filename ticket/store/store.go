@@ -16,6 +16,11 @@ import (
 )
 
 const (
+	nilTicketMessage = "must not be nil"
+	nilTicketField   = "ticket"
+)
+
+const (
 	// TicketsDir is the subdirectory within the store root that holds ticket files.
 	TicketsDir = ".tickets"
 
@@ -59,7 +64,7 @@ func (s *FileStore) graphLockPath() string {
 // file already exists.
 func (s *FileStore) Create(t *ticket.Ticket) error {
 	if t == nil {
-		return &ticket.ValidationError{Field: "ticket", Message: "must not be nil"}
+		return &ticket.ValidationError{Field: nilTicketField, Message: nilTicketMessage}
 	}
 	if err := ticket.ValidateID(t.ID); err != nil {
 		return err
@@ -132,7 +137,7 @@ func (s *FileStore) Read(id string) (*ticket.Ticket, error) {
 // structured body fields changed, in which case it regenerates the body from t.
 func (s *FileStore) Update(t *ticket.Ticket) error {
 	if t == nil {
-		return &ticket.ValidationError{Field: "ticket", Message: "must not be nil"}
+		return &ticket.ValidationError{Field: nilTicketField, Message: nilTicketMessage}
 	}
 	if err := ticket.ValidateID(t.ID); err != nil {
 		return err
@@ -482,7 +487,7 @@ func (s *FileStore) writeFrontmattersUnderLock(writes []frontmatterWrite) error 
 
 func prepareFrontmatterWrite(path string, t *ticket.Ticket, updatedAt string) (preparedFrontmatterWrite, error) {
 	if t == nil {
-		return preparedFrontmatterWrite{}, &ticket.ValidationError{Field: "ticket", Message: "must not be nil"}
+		return preparedFrontmatterWrite{}, &ticket.ValidationError{Field: nilTicketField, Message: nilTicketMessage}
 	}
 	existing, err := os.ReadFile(path) //nolint:gosec // G304: path uses a resolved or validated ticket ID
 	if err != nil {

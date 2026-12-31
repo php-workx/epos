@@ -20,21 +20,25 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
           ref: ${{ github.event.inputs.tag || github.ref }}
 
       - name: Set up Go
-        uses: actions/setup-go@v5
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
-          go-version-file: go.mod
+          go-version: '1.26.x'
+          check-latest: true
+          cache-dependency-path: |
+            go.sum
+            tools.sum
 
       - name: Run GoReleaser
-        uses: goreleaser/goreleaser-action@v7
+        uses: goreleaser/goreleaser-action@a4f02ab5355a589de60d917a659ce617ed19b3de # v7.3.0
         with:
           distribution: goreleaser
-          version: "~> v2"
+          version: "v2.20.7"
           args: release --clean
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -87,6 +91,7 @@ jobs:
             desc "A task and issue tracker for AI agents and their humans"
             homepage "https://github.com/php-workx/epos"
             version "${VERSION}"
+            license "MIT"
 
             on_macos do
               if Hardware::CPU.arm?
@@ -114,6 +119,10 @@ jobs:
 
             test do
               assert_match version.to_s, shell_output("#{bin}/epos --version")
+              id = shell_output("#{bin}/epos new 'Release smoke'").strip
+              refute_empty id
+              assert_match "Release smoke", shell_output("#{bin}/epos show #{id}")
+              assert_match id, shell_output("#{bin}/epos ready")
             end
           end
           FORMULA
