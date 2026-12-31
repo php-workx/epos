@@ -8,7 +8,7 @@ require (
 	charm.land/lipgloss/v2 v2.1.2
 	github.com/gofrs/flock v0.13.2
 	github.com/spf13/cobra v1.10.2
-	golang.org/x/sys v0.49.0
+	golang.org/x/sys v0.51.0
 	gopkg.in/yaml.v3 v3.0.1
 )
 
