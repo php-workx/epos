@@ -38,7 +38,7 @@ var claimCmd = &cobra.Command{
 		}
 
 		if jsonFlag {
-			return outputJSON(cmd, map[string]string{"id": fullID, "claimed_by": claimOwner, "status": "claimed"})
+			return outputJSON(cmd, map[string]string{"id": fullID, "claimed_by": claimOwner, statusField: "claimed"})
 		}
 
 		fmt.Fprintf(cmd.OutOrStdout(), "claimed %s by %s\n", fullID, claimOwner)
@@ -72,7 +72,7 @@ var releaseCmd = &cobra.Command{
 		}
 
 		if jsonFlag {
-			return outputJSON(cmd, map[string]string{"id": fullID, "status": string(ticket.StatusPending)})
+			return outputJSON(cmd, map[string]string{"id": fullID, statusField: string(ticket.StatusPending)})
 		}
 
 		fmt.Fprintf(cmd.OutOrStdout(), "released %s\n", fullID)

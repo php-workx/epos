@@ -114,7 +114,7 @@ func cloneTicket(t *ticket.Ticket) *ticket.Ticket {
 // already exists.
 func (m *MemStore) Create(t *ticket.Ticket) error {
 	if t == nil {
-		return &ticket.ValidationError{Field: "ticket", Message: "must not be nil"}
+		return &ticket.ValidationError{Field: nilTicketField, Message: nilTicketMessage}
 	}
 	if err := ticket.ValidateID(t.ID); err != nil {
 		return err
@@ -164,7 +164,7 @@ func (m *MemStore) Read(id string) (*ticket.Ticket, error) {
 // the ticket does not exist.
 func (m *MemStore) Update(t *ticket.Ticket) error {
 	if t == nil {
-		return &ticket.ValidationError{Field: "ticket", Message: "must not be nil"}
+		return &ticket.ValidationError{Field: nilTicketField, Message: nilTicketMessage}
 	}
 	if err := ticket.ValidateID(t.ID); err != nil {
 		return err

@@ -5,6 +5,14 @@ import (
 	"strings"
 )
 
+const (
+	priorityField           = "priority"
+	tagsField               = "tags"
+	acceptanceCriteriaField = "acceptance_criteria"
+	depsField               = "deps"
+	requiredMessage         = "required"
+)
+
 // Validate checks a ticket for required fields and valid values.
 // It returns a slice of ValidationErrors describing every detected problem.
 // An empty slice means the ticket is valid.
@@ -17,17 +25,17 @@ func Validate(t Ticket) []ValidationError { //nolint:gocritic // hugeParam: Tick
 	var errs []ValidationError
 
 	if t.ID == "" {
-		errs = append(errs, ValidationError{Field: "id", Message: "required"})
+		errs = append(errs, ValidationError{Field: "id", Message: requiredMessage})
 	} else if idErr := ValidateID(t.ID); idErr != nil {
 		errs = append(errs, *idErr)
 	}
 
 	if strings.TrimSpace(t.Title) == "" && !t.TitleDerived {
-		errs = append(errs, ValidationError{Field: "title", Message: "required"})
+		errs = append(errs, ValidationError{Field: "title", Message: requiredMessage})
 	}
 
 	if t.Type == "" {
-		errs = append(errs, ValidationError{Field: "type", Message: "required"})
+		errs = append(errs, ValidationError{Field: "type", Message: requiredMessage})
 	} else if !IsValidType(t.Type) {
 		errs = append(errs, ValidationError{Field: "type", Message: "unknown type: " + t.Type})
 	}
@@ -40,24 +48,24 @@ func Validate(t Ticket) []ValidationError { //nolint:gocritic // hugeParam: Tick
 	}
 
 	if t.Priority < 0 {
-		errs = append(errs, ValidationError{Field: "priority", Message: "must be >= 0"})
+		errs = append(errs, ValidationError{Field: priorityField, Message: "must be >= 0"})
 	}
 
 	seen := make(map[string]bool, len(t.Tags))
 	for i, tag := range t.Tags {
 		normalized := strings.TrimSpace(tag)
 		if normalized == "" {
-			errs = append(errs, ValidationError{Field: "tags", Message: fmt.Sprintf("item %d is empty", i)})
+			errs = append(errs, ValidationError{Field: tagsField, Message: fmt.Sprintf("item %d is empty", i)})
 		}
 		if seen[normalized] {
-			errs = append(errs, ValidationError{Field: "tags", Message: "duplicate tag: " + normalized})
+			errs = append(errs, ValidationError{Field: tagsField, Message: "duplicate tag: " + normalized})
 		}
 		seen[normalized] = true
 	}
 
 	for i, ac := range t.AcceptanceCriteria {
 		if strings.TrimSpace(ac) == "" {
-			errs = append(errs, ValidationError{Field: "acceptance_criteria", Message: fmt.Sprintf("item %d is empty", i)})
+			errs = append(errs, ValidationError{Field: acceptanceCriteriaField, Message: fmt.Sprintf("item %d is empty", i)})
 		}
 	}
 
@@ -107,7 +115,7 @@ func ValidateTicketSchedulingFields(t Ticket) []ValidationError { //nolint:gocri
 	for _, dep := range t.Deps {
 		if seen[dep] {
 			errs = append(errs, ValidationError{
-				Field:   "deps",
+				Field:   depsField,
 				Message: "duplicate dependency: " + dep,
 			})
 		}
@@ -115,14 +123,14 @@ func ValidateTicketSchedulingFields(t Ticket) []ValidationError { //nolint:gocri
 
 		if dep == t.ID {
 			errs = append(errs, ValidationError{
-				Field:   "deps",
+				Field:   depsField,
 				Message: "ticket cannot depend on itself",
 			})
 		}
 
 		if t.Parent != "" && dep == t.Parent {
 			errs = append(errs, ValidationError{
-				Field:   "deps",
+				Field:   depsField,
 				Message: "parent ticket should not also be listed as a dependency",
 			})
 		}

@@ -201,7 +201,7 @@ func WithStatus(s Status) TicketOption {
 func WithPriority(priority int) TicketOption {
 	return func(t *Ticket) {
 		t.Priority = priority
-		t.Present["priority"] = true
+		t.Present[priorityField] = true
 	}
 }
 
@@ -217,7 +217,7 @@ func WithParent(parent string) TicketOption {
 func WithDeps(deps ...string) TicketOption {
 	return func(t *Ticket) {
 		t.Deps = deps
-		t.Present["deps"] = true
+		t.Present[depsField] = true
 	}
 }
 
@@ -255,7 +255,7 @@ func WithAssignee(name string) TicketOption {
 func WithTags(tags ...string) TicketOption {
 	return func(t *Ticket) {
 		t.Tags = tags
-		t.Present["tags"] = true
+		t.Present[tagsField] = true
 	}
 }
 
@@ -263,7 +263,7 @@ func WithTags(tags ...string) TicketOption {
 func WithAcceptanceCriteria(items ...string) TicketOption {
 	return func(t *Ticket) {
 		t.AcceptanceCriteria = items
-		t.Present["acceptance_criteria"] = true
+		t.Present[acceptanceCriteriaField] = true
 	}
 }
 

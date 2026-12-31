@@ -1,10 +1,30 @@
 # epos
 
-A task and issue tracker for AI agents and their Humans.
+A task and issue tracker for AI agents and their humans.
+
+[![CI](https://github.com/php-workx/epos/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/php-workx/epos/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/php-workx/epos)](https://github.com/php-workx/epos/releases/latest)
+[![Go Reference](https://pkg.go.dev/badge/github.com/php-workx/epos.svg)](https://pkg.go.dev/github.com/php-workx/epos)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
 epos provides a canonical ticket model, a file-based store with YAML frontmatter Markdown storage, and a CLI for creating, querying, and managing tickets. It is designed as the single source of truth for task tracking with claim/release functionality.
 
-Provided as a CLI and Golang package.
+Available as a CLI and Go library. See [releases](https://github.com/php-workx/epos/releases) for prebuilt binaries.
+
+## Quickstart
+
+```bash
+brew install php-workx/tap/epos
+# From your project directory:
+id=$(epos new "Implement auth module" --type feature)
+epos show "$id"
+epos ready
+epos claim "$id" --owner agent-1
+epos release "$id" --owner agent-1
+epos close "$id"
+```
+
+Tickets are stored locally under `.tickets/`. See [the agent skill contract](docs/skill-contract.md) for automation integration and [the implementation plan](IMPLEMENTATION_PLAN.md) for data-model and compatibility decisions.
 
 ## Architecture
 
@@ -272,3 +292,11 @@ epos lint
 ```text
 github.com/php-workx/epos
 ```
+
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) to build, test, and submit changes, and [SECURITY.md](SECURITY.md) for security reports. Release notes are in the [changelog](CHANGELOG.md).
+
+## License
+
+[MIT](LICENSE).

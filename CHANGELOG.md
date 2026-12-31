@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.3.1 - 2026-12-31
+
+### Maintenance
+
+- Refresh compatible Go application dependencies and development tools.
+- Build releases with the latest patched Go 1.26 compiler and pin CI actions to release commits.
+- Add dependency-update configuration, scheduled CI, and cross-platform CLI/installer smoke checks.
+- Publish under the MIT license and document contribution and security reporting.
+
 ## 0.3.0 - 2026-05-13
 
 ### Features
