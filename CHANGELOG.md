@@ -2,6 +2,10 @@
 
 ## 0.3.1 - 2026-12-31
 
+### Fixes
+
+- Fix ticket and runtime-sidecar writes on Windows by using write-through file replacement instead of unsupported directory sync.
+
 ### Maintenance
 
 - Refresh compatible Go application dependencies and development tools.

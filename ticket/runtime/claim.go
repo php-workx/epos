@@ -11,6 +11,7 @@ import (
 
 	"github.com/gofrs/flock"
 	"github.com/php-workx/epos/ticket"
+	"github.com/php-workx/epos/ticket/internal/atomicfile"
 	"github.com/php-workx/epos/ticket/internal/safepath"
 )
 
@@ -177,18 +178,10 @@ func WriteRuntimeState(dir string, state *ticket.RuntimeState) error {
 	if err = os.Chmod(tmpName, 0o644); err != nil { //nolint:gosec // G302: sidecars are non-secret local runtime state
 		return fmt.Errorf("chmod temp runtime state %q: %w", state.TicketID, err)
 	}
-	if err = os.Rename(tmpName, path); err != nil {
+	if err = atomicfile.Replace(tmpName, path); err != nil {
 		return fmt.Errorf("commit runtime state %q: %w", state.TicketID, err)
 	}
 	cleanup = func() {}
-	claims, err := os.Open(claimsDir) //nolint:gosec // G304: claimsDir is derived from caller-provided store root
-	if err != nil {
-		return fmt.Errorf("open claims dir: %w", err)
-	}
-	defer func() { _ = claims.Close() }()
-	if err = claims.Sync(); err != nil {
-		return fmt.Errorf("fsync claims dir: %w", err)
-	}
 	return nil
 }
 

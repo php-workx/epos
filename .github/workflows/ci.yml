@@ -156,6 +156,7 @@ jobs:
       - shell: bash
         run: |
           go version
+          go test ./ticket/internal/atomicfile
           go build -o epos-smoke${{ runner.os == 'Windows' && '.exe' || '' }} ./cmd/epos
           bash scripts/smoke-test.sh "$PWD/epos-smoke${{ runner.os == 'Windows' && '.exe' || '' }}"
       - shell: bash

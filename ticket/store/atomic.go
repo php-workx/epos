@@ -7,12 +7,12 @@ import (
 	"sort"
 
 	"github.com/gofrs/flock"
+	"github.com/php-workx/epos/ticket/internal/atomicfile"
 )
 
 // atomicWrite writes data to path atomically: it writes to a temp file in the
-// same directory, fsyncs the temp file, renames into place, then fsyncs the
-// parent directory. A crash mid-write never leaves a partial or zero-byte
-// target file.
+// same directory, fsyncs the temp file, performs a platform-specific durable
+// replacement. It never writes partial contents directly to the target.
 func atomicWrite(path string, data []byte) (err error) {
 	dir := filepath.Dir(path)
 	tmp, err := os.CreateTemp(dir, "."+filepath.Base(path)+".tmp-*")
@@ -44,21 +44,11 @@ func atomicWrite(path string, data []byte) (err error) {
 	if cerr := os.Chmod(tmpName, 0o644); cerr != nil { //nolint:gosec // G302: 0o644 matches the canonical ticket file mode used elsewhere in the store
 		return fmt.Errorf("chmod temp file: %w", cerr)
 	}
-	if rerr := os.Rename(tmpName, path); rerr != nil {
-		return fmt.Errorf("rename temp file: %w", rerr)
+	if rerr := atomicfile.Replace(tmpName, path); rerr != nil {
+		return fmt.Errorf("commit temp file: %w", rerr)
 	}
 	// Disable cleanup once rename has succeeded — tmpName no longer exists.
 	cleanup = func() {}
-
-	// Fsync the parent directory so the rename is durable on crash.
-	d, derr := os.Open(dir) //nolint:gosec // G304: dir derived from caller-supplied target path
-	if derr != nil {
-		return fmt.Errorf("open parent dir: %w", derr)
-	}
-	defer func() { _ = d.Close() }()
-	if serr := d.Sync(); serr != nil {
-		return fmt.Errorf("fsync parent dir: %w", serr)
-	}
 	return nil
 }
 

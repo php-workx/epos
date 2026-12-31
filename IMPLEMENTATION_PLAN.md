@@ -311,7 +311,7 @@ Wrap CLI with an agent skill. Make ticket context available to vakt read-only.
 |----|------|---------|---------------|
 | E3-T1 | Implement FileStore CRUD | `NewStore(dir)`, `CreateRun`, `ReadTasks`, `WriteTasks`, `ReadTask`, `WriteTask`, `UpdateStatus` in `ticket/store/` | CRUD tests pass |
 | E3-T2 | Implement ID generation & resolution | `GenerateID(dir)`, `ResolveID(dir, partial)`, `ValidateID(id)` in `ticket/store/id.go` | Collision detection, partial matching, ambiguity detection work |
-| E3-T3 | Implement atomic writes | `atomicWrite(path, data)` with temp file + fsync + rename + dir fsync in `ticket/store/atomic.go` | Crash-recovery test passes |
+| E3-T3 | Implement atomic writes | `atomicWrite(path, data)` with temp file + fsync + platform-specific durable replacement in `ticket/store/atomic.go` (rename + directory fsync on Unix; write-through rename on Windows) | Crash-recovery test passes |
 | E3-T4 | Implement file locking | `withLock(path, fn)`, `withLocks(paths, fn)` using `flock` | Concurrent write test passes |
 | E3-T5 | Implement AddNote | Append timestamped note to `## Notes` section | Notes accumulate correctly |
 | E3-T6 | Implement AddDep / RemoveDep | Directional dependency management, with existence validation | Dep operations work |
